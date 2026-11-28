@@ -21,20 +21,20 @@ class filesTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'files'   => array(
+            'files'   => [
                 __DIR__.'/attach-files/ireland-1985088_1920.jpg',
                 'dog2.jpg' => __DIR__.'/attach-files/dog-01.jpg',
                 'いっぬ⑩.jpg' => __DIR__.'/attach-files/dog-01.jpg',
-                array('DDDD.jpg' => __DIR__.'/attach-files/dog-01.jpg'),
-                array('DDDD.jpg' => __DIR__.'/attach-files/dog-01.jpg'), // array()で書くことで同名ファイルがアップできるように。
-            ),
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+                ['DDDD.jpg' => __DIR__.'/attach-files/dog-01.jpg'],
+                ['DDDD.jpg' => __DIR__.'/attach-files/dog-01.jpg'], // array()で書くことで同名ファイルがアップできるように。
+            ],
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -48,7 +48,7 @@ class filesTest extends TestCase
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
 
         // 本文パート
-        $this->assertContains('BODY SAMPLE', $mailed->parts[0]->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->parts[0]->body);
 
         // 添付１パート
         $file1 = $mailed->parts[1];
@@ -93,19 +93,19 @@ class filesTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'files'   => array(
+            'files'   => [
                 __DIR__.'/attach-files/ireland-1985088_1920.jpg',
                 'dog2.jpg' => __DIR__.'/attach-files/dog-01.jpg',
                 'いっぬ⑩.jpg' => __DIR__.'/attach-files/dog-01.jpg',
-            ),
+            ],
             'encoding' => 'utf-8',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -119,7 +119,7 @@ class filesTest extends TestCase
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
 
         // 本文パート
-        $this->assertContains('BODY SAMPLE', $mailed->parts[0]->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->parts[0]->body);
 
         // 添付１パート
         $file1 = $mailed->parts[1];
@@ -143,3 +143,4 @@ class filesTest extends TestCase
         $this->assertEquals(strlen($file3->body), 161314);
     }
 }
+
