@@ -119,6 +119,9 @@ ln -sf $(which msmtp) /usr/sbin/sendmail
 cp /lampy/web/httpd/mod_dummy.so /usr/local/apache2/modules/
 echo 'LoadModule dummy_module modules/mod_dummy.so' >> /usr/local/apache2/conf/httpd.conf
 
+# 環境変数HTTPS=on にする
+echo 'SetEnvIf Request_URI ".*" HTTPS=on' >> /usr/local/apache2/conf/httpd.conf
+
 # https://test.localhost の設定
 # cat <<EOL >> /usr/local/apache2/conf/httpd.conf
 # <VirtualHost *:80>
@@ -150,4 +153,3 @@ echo 'LoadModule dummy_module modules/mod_dummy.so' >> /usr/local/apache2/conf/h
 #     </Directory>
 # </VirtualHost>
 # EOL
-

@@ -74,4 +74,3 @@ sed -i 's/pm.max_spare_servers = .*/pm.max_spare_servers = 10/' /usr/local/etc/p
 
 # start php-fpm if not run it. (for php5.5)
 if ! pgrep -x "php-fpm" > /dev/null; then php-fpm; fi
-

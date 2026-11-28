@@ -25,6 +25,10 @@ export default {
       image: 'kazaoki/lampy-httpd:latest',
       build: 'web/httpd/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
       // ライブラリ開発用なのでドキュメントルートは使わない（マウント指定なし）
+      mounts: [
+        '../html:/var/www/html',
+        // '../html:/home/user1/public_html',
+      ],
       start_maildev: true,
       start_adminer: false,
     },

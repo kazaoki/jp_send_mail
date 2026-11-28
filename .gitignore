@@ -1,2 +1,5 @@
 vendor/
 tests/coverage-html/
+
+/**/node_modules
+/**/*.env

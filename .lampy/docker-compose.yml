@@ -1,0 +1,54 @@
+services:
+  httpd:
+    image: 'kazaoki/lampy-httpd:latest'
+    container_name: lampman-jp-send-mail_httpd
+    labels:
+      - jp.kazaoki.lampy.project=lampman-jp-send-mail
+    ports:
+      - '80:80'
+      - '443:443'
+      - '9981:9981'
+    volumes:
+      - './:/lampy'
+      - '../tests:/WORKING/tests'
+      - '../vendor:/WORKING/vendor'
+    environment:
+      LAMPY_MODE: default
+      LAMPMAN_MODE: default
+      MOUNTS: '../html:/var/www/html'
+      START_MAILDEV: '1'
+      START_ADMINER: ''
+      ENABLE_SSI: ''
+      RUN_ON_HTML: ''
+      MIRROR_FTP_HOST: '${MIRROR_FTP_HOST:-}'
+      MIRROR_FTP_USER: '${MIRROR_FTP_USER:-}'
+      MIRROR_FTP_PASS: '${MIRROR_FTP_PASS:-}'
+    entrypoint: >-
+      sh -c "/lampy/web/httpd/lampy-init.sh && exec
+      /usr/local/bin/httpd-foreground"
+  php:
+    image: 'kazaoki/php:7.4.33-fpm-alpine'
+    container_name: lampman-jp-send-mail_php
+    labels:
+      - jp.kazaoki.lampy.project=lampman-jp-send-mail
+    volumes:
+      - './:/lampy'
+      - '../tests:/WORKING/tests'
+      - '../vendor:/WORKING/vendor'
+    entrypoint: sh -c "/lampy/web/php/lampy-init.sh && exec docker-php-entrypoint php-fpm"
+    environment:
+      LAMPY_MODE: default
+      LAMPMAN_MODE: default
+      MOUNTS: '../html:/var/www/html'
+      RUN_ON_HTML: ''
+      START_DISPLAY_ERROR: '1'
+      START_XDEBUG: ''
+      START_MAILDEV: '1'
+  maildev:
+    image: 'kazaoki/maildev:latest'
+    container_name: lampman-jp-send-mail_maildev
+    labels:
+      - jp.kazaoki.lampy.project=lampman-jp-send-mail
+networks:
+  default:
+    name: lampman-jp-send-mail-networks

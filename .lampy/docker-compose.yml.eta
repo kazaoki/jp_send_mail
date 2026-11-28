@@ -293,4 +293,3 @@ volumes:
 networks:
   default:
     name: <%= it.project_name %>-networks
-
