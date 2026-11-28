@@ -21,14 +21,14 @@ class startlineTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'SAMPLE BODY',
             'encoding'=> 'utf-8',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -50,15 +50,15 @@ class startlineTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'SAMPLE BODY',
             'encoding'=> 'utf-8',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
             'startline' => 0,
-        ));
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -80,15 +80,15 @@ class startlineTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'SAMPLE BODY',
             'encoding'=> 'utf-8',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
             'startline' => 3,
-        ));
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -103,3 +103,4 @@ class startlineTest extends TestCase
         $this->assertEquals($mailed->body, "\r\n\r\n\r\nSAMPLE BODY\r\n");
     }
 }
+
