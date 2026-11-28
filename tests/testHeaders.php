@@ -21,13 +21,13 @@ class headersTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-AAA'=>'123', 'X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-AAA'=>'123', 'X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -39,7 +39,8 @@ class headersTest extends TestCase
         $this->assertEquals($mailed->headers['to'], 'to@example.com');
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
         $this->assertEquals($mailed->headers['x-aaa'], '123'); // キーは小文字になる
     }
 }
+
