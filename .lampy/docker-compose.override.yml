@@ -1,0 +1,11 @@
+# jp_send_mail 用の追加設定
+#
+# ライブラリ開発用に、プロジェクトルート丸ごとを php コンテナの /WORKING にマウントする。
+# Lampy 標準の自動マウントはプロジェクト直下の「ディレクトリ」単位（/WORKING/<名前>）で、
+# ルート直下のファイル（jp_send_mail.php, composer.json, phpunit.xml など）が
+# コンテナに入らないため、ここで丸ごとマウントする。
+services:
+  php:
+    working_dir: /WORKING
+    volumes:
+      - '..:/WORKING'
