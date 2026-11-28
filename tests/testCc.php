@@ -21,14 +21,14 @@ class CcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'cc'      => 'cc@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -41,7 +41,7 @@ class CcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['cc'], 'cc@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -51,14 +51,14 @@ class CcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'cc'      => 'test man <cc@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -71,7 +71,7 @@ class CcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['cc'], 'test man <cc@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -81,14 +81,14 @@ class CcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'cc'      => 'テストマン <cc@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -101,7 +101,7 @@ class CcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['cc'], 'テストマン <cc@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -111,14 +111,14 @@ class CcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'cc'      => '㈱テストマン① <cc@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -131,7 +131,7 @@ class CcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['cc'], '㈱テストマン① <cc@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -141,14 +141,14 @@ class CcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
-            'cc'      => array('㈱テストマン① <cc@example.com>', '★ <cc2@example.com>'),
+            'cc'      => ['㈱テストマン① <cc@example.com>', '★ <cc2@example.com>'],
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -161,6 +161,7 @@ class CcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['cc'], '㈱テストマン① <cc@example.com>, ★ <cc2@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 }
+
