@@ -33,7 +33,7 @@ if (!function_exists('jp_send_mail')) {
     {
         // ラベルとメールアドレスに分ける関数定義
         $func_mail_split = function($mail) {
-            return preg_match('/^\s*(.*?)\s*<([^<>]+)>\s*$/', $mail, $matches) ? array($matches[1], $matches[2]) : $mail;
+            return preg_match('/^\s*(.*?)\s*<([^<>]+)>\s*$/', $mail, $matches) ? [$matches[1], $matches[2]] : $mail;
         };
 
         // メールアドレスの形式とDNSをチェックする関数定義
@@ -41,14 +41,14 @@ if (!function_exists('jp_send_mail')) {
         $func_is_mail = function($mail) {
             if(!is_string($mail) || preg_match('/\s/', $mail)) return false;
             if(false === filter_var($mail, FILTER_VALIDATE_EMAIL)) return false;
-            $host = str_replace(array('[', ']'), '', substr($mail, strpos($mail, '@') + 1));
+            $host = str_replace(['[', ']'], '', substr($mail, strpos($mail, '@') + 1));
             return (checkdnsrr($host, 'MX') || checkdnsrr($host, 'A') || checkdnsrr($host, 'AAAA'));
         };
 
         // マルチバイト版 wordwrap()
         $func_mb_wordwrap = function($str, $width, $break="\r\n", $encoding=null) {
             if(!$encoding) $encoding = mb_internal_encoding();
-            $result = array();
+            $result = [];
             $count = 0;
             foreach(mb_split("\r\n|\r|\n", $str) as $line) {
                 $pos = 0;
@@ -70,17 +70,17 @@ if (!function_exists('jp_send_mail')) {
             // 入力値で内部変数（$data・$args など）を上書きしない。
             // 変数名として正しいキーだけを、既にある変数を残したまま展開する。
             if(isset($args['phpable']) && is_array($args['phpable'])) {
-                $vars = array();
+                $vars = [];
                 foreach($args['phpable'] as $k=>$v) {
                     if(!is_string($k) || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $k)) continue;
-                    if(in_array($k, array('data', 'args', 'func_phpable', 'new_data', 'item', 'this', 'GLOBALS', 'vars', 'k', 'v'), true)) continue;
+                    if(in_array($k, ['data', 'args', 'func_phpable', 'new_data', 'item', 'this', 'GLOBALS', 'vars', 'k', 'v'], true)) continue;
                     $vars[$k] = $v;
                 }
                 extract($vars, EXTR_SKIP);
                 unset($vars, $k, $v);
             }
             if(is_array($data)) {
-                $new_data = array();
+                $new_data = [];
                 foreach($data as $item) {
                     $new_data[] = $func_phpable($item);
                 }
@@ -119,11 +119,11 @@ if (!function_exists('jp_send_mail')) {
         }
 
         // 変数定義
-        $headers = array();
-        $parameters = array();
+        $headers = [];
+        $parameters = [];
 
         // メールアドレス処理
-        foreach(array('to', 'from', 'cc', 'bcc', 'reply') as $key) {
+        foreach(['to', 'from', 'cc', 'bcc', 'reply'] as $key) {
             if(!isset($args[$key])) continue;
             if(!empty($args['phpable'])) $args[$key] = $func_phpable($args[$key]);
             $addresses = $args[$key];
@@ -135,8 +135,8 @@ if (!function_exists('jp_send_mail')) {
             if(!is_array($addresses) && !strlen((string)$addresses)) continue;
             if('from'===$key && is_array($addresses)) return false;
             if('reply'===$key && is_array($addresses)) return false;
-            if(!is_array($addresses)) $addresses = array($addresses);
-            $values = array();
+            if(!is_array($addresses)) $addresses = [$addresses];
+            $values = [];
             foreach($addresses as $address) {
                 $set = $func_mail_split($address);
                 if(is_array($set)) {
