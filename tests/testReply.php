@@ -21,14 +21,14 @@ class ReplyTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'reply'   => 'reply@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -41,7 +41,7 @@ class ReplyTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['reply-to'], 'reply@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -51,14 +51,14 @@ class ReplyTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'reply'   => 'test man <reply@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -71,7 +71,7 @@ class ReplyTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['reply-to'], 'test man <reply@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -81,14 +81,14 @@ class ReplyTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'reply'   => 'テストマン <reply@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -101,7 +101,7 @@ class ReplyTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['reply-to'], 'テストマン <reply@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -111,14 +111,14 @@ class ReplyTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'reply'   => '㈱テストマン① <reply@example.com>',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -131,7 +131,7 @@ class ReplyTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['reply-to'], '㈱テストマン① <reply@example.com>');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -141,14 +141,15 @@ class ReplyTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
-            'reply'   => array('㈱テストマン① <reply@example.com>', '★ <reply2@example.com>'),
+            'reply'   => ['㈱テストマン① <reply@example.com>', '★ <reply2@example.com>'],
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertFalse($result);
     }
 }
+
