@@ -21,20 +21,20 @@ class phpableTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@<?php echo "example.com" ?>',
             'from'    => 'from@<?php echo "example.com" ?>',
-            'cc'      => array(
+            'cc'      => [
                 'cc@<?php echo "example.com" ?>',
                 'cc2@<?php echo "example.com" ?>',
-            ),
+            ],
             'bcc'     => 'bcc@<?php echo "example.com" ?>',
             'reply'   => 'reply@<?php echo "example.com" ?>',
             'subject' => 'SUBJECT <?php echo "SAMPLE" ?>',
             'body'    => "㈱サンプル本文①\n12*34=<?php echo 12*34 ?>",
             'phpable' => true,
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -48,9 +48,9 @@ class phpableTest extends TestCase
         $this->assertEquals($mailed->headers['cc'], 'cc@example.com, cc2@example.com');
         $this->assertEquals($mailed->headers['reply-to'], 'reply@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('㈱サンプル本文①', $mailed->body);
-        $this->assertContains('12*34=408', $mailed->body);
-        $this->assertNotContains('php', $mailed->body);
+        $this->assertStringContainsString('㈱サンプル本文①', $mailed->body);
+        $this->assertStringContainsString('12*34=408', $mailed->body);
+        $this->assertStringNotContainsString('php', $mailed->body);
     }
 
     /**
@@ -60,20 +60,21 @@ class phpableTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@<?php echo "example.com" ?>',
             'from'    => 'from@<?php echo "example.com" ?>',
-            'cc'      => array(
+            'cc'      => [
                 'cc@<?php echo "example.com" ?>',
                 'cc2@<?php echo "example.com" ?>',
-            ),
+            ],
             'bcc'     => 'bcc@<?php echo "example.com" ?>',
             'reply'   => 'reply@<?php echo "example.com" ?>',
             'subject' => 'SUBJECT <?php echo "SAMPLE" ?>',
             'body'    => "㈱サンプル本文①\n12*34=<?php echo 12*34 ?>",
             'phpable' => false,
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertFalse($result);
     }
 }
+
