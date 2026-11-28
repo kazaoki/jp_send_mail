@@ -21,14 +21,14 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
-            'cc'      => array(),
+            'cc'      => [],
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -40,7 +40,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['to'], 'to@example.com');
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -50,14 +50,14 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'cc'      => '',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -69,7 +69,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['to'], 'to@example.com');
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
-        $this->assertContains('BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
     }
 
     /**
@@ -79,13 +79,13 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.comp',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertFalse($result);
     }
 
@@ -96,13 +96,13 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'まちがいめーる <to@example.comp>',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertFalse($result);
     }
 
@@ -114,14 +114,14 @@ class etcTest extends TestCase
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
 
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => '㈱あてさき様 <to@mail.com>',
             'from'    => 'おくりもと <from@mail.com>',
             'subject' => 'お問い合わせありがとうございました。',
             'body'    => file_get_contents(__DIR__.'/blog-sample/mail-thanks.php'),
-            'files'   => array('スケジュール①.pdf'=>__DIR__.'/blog-sample/sample-001.pdf'),
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'files'   => ['スケジュール①.pdf'=>__DIR__.'/blog-sample/sample-001.pdf'],
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -135,7 +135,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['subject'], 'お問い合わせありがとうございました。');
 
         // 本文パート
-        $this->assertContains('サンクス！⑳', $mailed->parts[0]->body);
+        $this->assertStringContainsString('サンクス！⑳', $mailed->parts[0]->body);
 
         // 添付１パート
         $file1 = $mailed->parts[1];
@@ -153,24 +153,24 @@ class etcTest extends TestCase
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
 
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'from'    => 'from@example.com',
-            'to'      => array(
+            'to'      => [
                 '山田太郎 <tarou@example.com>',
                 'to@example.com',
-            ),
-            'cc'      => array(
+            ],
+            'cc'      => [
                 '山田花子 <hanako@example.com>',
                 'cc@example.com',
-            ),
-            'bcc'     => array(
+            ],
+            'bcc'     => [
                 '山田次郎 <jirou@example.com>',
                 'bcc@example.com',
-            ),
+            ],
             'subject' => '件名',
             'body'    => '本文',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -183,7 +183,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['cc'], '山田花子 <hanako@example.com>, cc@example.com');
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], '件名');
-        $this->assertContains('本文', $mailed->body);
+        $this->assertStringContainsString('本文', $mailed->body);
     }
 
     /**
@@ -194,14 +194,14 @@ class etcTest extends TestCase
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
 
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'from'    => 'from@example.com',
             'to'      => 'to@example.com',
             'reply'   => 'reply@example.com',
             'subject' => '件名',
             'body'    => '本文',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -214,7 +214,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['reply-to'], 'reply@example.com');
         $this->assertEquals($mailed->headers['subject'], '件名');
-        $this->assertContains('本文', $mailed->body);
+        $this->assertStringContainsString('本文', $mailed->body);
     }
 
     /**
@@ -225,14 +225,14 @@ class etcTest extends TestCase
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
 
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'encoding' => 'UTF-8',
             'from'     => '😃 <from@example.com>',
             'to'       => '🐶 <to@example.com>',
             'subject'  => '件😺名',
             'body'     => '本🐴文',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -244,7 +244,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['to'], '🐶 <to@example.com>');
         $this->assertEquals($mailed->headers['from'], '😃 <from@example.com>');
         $this->assertEquals($mailed->headers['subject'], '件😺名');
-        $this->assertContains('本🐴文', $mailed->body);
+        $this->assertStringContainsString('本🐴文', $mailed->body);
     }
 
     /**
@@ -257,14 +257,14 @@ class etcTest extends TestCase
 
         $type = 1; // タイプが入る（1:お問い合わせ  2:資料請求）
         $name = '山田太郎'; // お名前が入る
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'from'    => 'from@example.com',
             'to'      => 'to@example.com',
             'subject' => '<?php echo $type===1 ? "お問い合わせ" : "資料請求" ?>ありがとうございます。', // php5.3なのでちょい改変。
             'body'    => 'こんにちは <?php echo $name ?> 様',
             'phpable' => compact('name', 'type'), // 設定値をPHPとして実行する
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -276,7 +276,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['to'], 'to@example.com');
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], 'お問い合わせありがとうございます。');
-        $this->assertContains('こんにちは 山田太郎 様', $mailed->body);
+        $this->assertStringContainsString('こんにちは 山田太郎 様', $mailed->body);
     }
 
     /**
@@ -286,16 +286,16 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'from'    => 'from@example.com',
             'to'      => 'to@example.com',
             'subject' => '件名',
             'body'    => '本文',
-            'headers' => array(
+            'headers' => [
                 'Priority'      => 'urgent', // 緊急度高い設定
                 'X-MailDev-Key' => $maildev_key
-            ),
-        ));
+            ],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -308,7 +308,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['from'], 'from@example.com');
         $this->assertEquals($mailed->headers['subject'], '件名');
         $this->assertEquals($mailed->headers['priority'], 'urgent');
-        $this->assertContains('本文', $mailed->body);
+        $this->assertStringContainsString('本文', $mailed->body);
     }
 
     /**
@@ -318,17 +318,17 @@ class etcTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'from'    => 'from@example.com',
             'to'      => 'to@example.com',
             'subject' => '件名',
             'body'    => '本文',
-            'files'   => array(
+            'files'   => [
                 __DIR__.'/blog-sample/cat.jpg', // 「cat.jpg」として添付される
                 'いぬ.jpg' => __DIR__.'/blog-sample/dog.jpg', // 「いぬ.jpg」として添付される
-            ),
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            ],
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -342,7 +342,7 @@ class etcTest extends TestCase
         $this->assertEquals($mailed->headers['subject'], '件名');
 
         // 本文パート
-        $this->assertContains('本文', $mailed->parts[0]->body);
+        $this->assertStringContainsString('本文', $mailed->parts[0]->body);
 
         // 添付１パート
         $file1 = $mailed->parts[1];
@@ -359,3 +359,4 @@ class etcTest extends TestCase
         $this->assertEquals(strlen($file2->body), 161314);
     }
 }
+
