@@ -22,19 +22,19 @@ class securityTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'こんにちは <?php echo $name ?> 様',
             'body'    => 'こんにちは <?php echo $name ?> 様',
-            'phpable' => array(
+            'phpable' => [
                 'name'         => '山田太郎',
                 'data'         => '<?php echo "OVERWRITTEN" ?>',
                 'args'         => '<?php echo "OVERWRITTEN" ?>',
                 'func_phpable' => '<?php echo "OVERWRITTEN" ?>',
-            ),
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            ],
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -44,8 +44,8 @@ class securityTest extends TestCase
         $mailed = mail_get_contents($maildev_key);
         $this->assertNotFalse($mailed);
         $this->assertEquals($mailed->headers['subject'], 'こんにちは 山田太郎 様');
-        $this->assertContains('こんにちは 山田太郎 様', $mailed->body);
-        $this->assertNotContains('OVERWRITTEN', $mailed->body);
+        $this->assertStringContainsString('こんにちは 山田太郎 様', $mailed->body);
+        $this->assertStringNotContainsString('OVERWRITTEN', $mailed->body);
     }
 
     /**
@@ -55,16 +55,16 @@ class securityTest extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => '<?php echo isset($_secret) ? "LEAKED" : "SAFE" ?>',
-            'phpable' => array(
+            'phpable' => [
                 '_secret' => 'secret value',
-            ),
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            ],
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -73,8 +73,8 @@ class securityTest extends TestCase
         // 実際に配信されたメールの中身チェック
         $mailed = mail_get_contents($maildev_key);
         $this->assertNotFalse($mailed);
-        $this->assertContains('SAFE', $mailed->body);
-        $this->assertNotContains('LEAKED', $mailed->body);
+        $this->assertStringContainsString('SAFE', $mailed->body);
+        $this->assertStringNotContainsString('LEAKED', $mailed->body);
     }
 
     /**
@@ -82,12 +82,12 @@ class securityTest extends TestCase
      */
     public function testSubjectWithNewline()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => "件名\r\nBcc: victim@example.com",
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 
@@ -96,12 +96,12 @@ class securityTest extends TestCase
      */
     public function testAddressWithNewline()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => "to@example.com\r\nBcc: victim@example.com",
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 
@@ -110,12 +110,12 @@ class securityTest extends TestCase
      */
     public function testLabelWithNewline()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => "送信者\r\nBcc: victim@example.com <from@example.com>",
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 
@@ -124,12 +124,12 @@ class securityTest extends TestCase
      */
     public function testAddressWithSpace()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'attacker -X/tmp/jp_send_mail.log @example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 
@@ -138,13 +138,13 @@ class securityTest extends TestCase
      */
     public function testInvalidF()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'f'       => 'foo@example.com -X /tmp/jp_send_mail.log',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 
@@ -153,13 +153,13 @@ class securityTest extends TestCase
      */
     public function testHeaderWithNewline()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'to@example.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-            'headers' => array('X-Test' => "1\r\nBcc: victim@example.com"),
-        ));
+            'headers' => ['X-Test' => "1\r\nBcc: victim@example.com"],
+        ]);
         $this->assertFalse($result);
     }
 
@@ -168,12 +168,13 @@ class securityTest extends TestCase
      */
     public function testAddressWithoutAtSign()
     {
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'xexample.com',
             'from'    => 'from@example.com',
             'subject' => 'SUBJECT SAMPLE',
             'body'    => 'BODY SAMPLE',
-        ));
+        ]);
         $this->assertFalse($result);
     }
 }
+
