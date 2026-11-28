@@ -21,14 +21,14 @@ class utf8Test extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => '日本語 <to@example.com>',
             'from'    => '日本語 <from@example.com>',
             'subject' => '日本語 SUBJECT SAMPLE',
             'body'    => '日本語 BODY SAMPLE',
             'encoding'=> 'utf-8',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
-        ));
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -40,6 +40,7 @@ class utf8Test extends TestCase
         $this->assertEquals($mailed->headers['to'], '日本語 <to@example.com>');
         $this->assertEquals($mailed->headers['from'], '日本語 <from@example.com>');
         $this->assertEquals($mailed->headers['subject'], '日本語 SUBJECT SAMPLE');
-        $this->assertContains('日本語 BODY SAMPLE', $mailed->body);
+        $this->assertStringContainsString('日本語 BODY SAMPLE', $mailed->body);
     }
 }
+
