@@ -1,0 +1,296 @@
+
+# [httpd]:80|443 Apache
+#   ├─ [php]:9000 PHP-FPM
+#   ├─ ([mysql*]:3306 MySQL Database)
+#   ├─ ([postgres*]:5432 PostgreSQL Database)
+#   ├─ ([maildev]:9981 Maildev)
+#   └─ ([adminer]:8864 Adminer)
+
+services:
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# HTTPD
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  httpd:
+    image: '<%= it.services.httpd?.image %>'
+    container_name: '<%= it.project_name %>_httpd'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+    ports:
+      - '80:80'
+      - '443:443'
+<% if(it.services.httpd?.start_maildev) { %>
+      - '9981:9981'
+<% } %>
+<% if(it.services.httpd?.start_adminer) { %>
+      - '8864:8864'
+<% } %>
+    volumes:
+      - './:/lampy'
+<% if(it.services.httpd.enable_mutagen) { %>
+      - working-data:/WORKING
+<% } %>
+<% if(!it.services.httpd.enable_mutagen) { %>
+<% if(it.working_has_dirnames?.length) { %>
+<% it.working_has_dirnames.forEach(dir=>{ %>
+      - '../<%= dir %>:/WORKING/<%= dir %>'
+<% }) %>
+<% } %>
+<% } %>
+    environment:
+      LAMPY_MODE: '<%= it.Lampy.mode %>'
+<% if(it?.with_lampman_mode) { %>
+      LAMPMAN_MODE: '<%= it.with_lampman_mode %>'
+<% } %>
+<% if(it.services.httpd.mounts?.length) { %>
+      MOUNTS: '<%= it.services.httpd.mounts.join(';') %>'
+<% } %>
+      START_MAILDEV: '<%= it.services.httpd?.start_maildev ? '1' : '' %>'
+      START_ADMINER: '<%= it.services.httpd?.start_adminer ? '1' : '' %>'
+      ENABLE_SSI: '<%= it.services.httpd?.enable_ssi ? '1' : '' %>'
+      RUN_ON_HTML: '<%= it.services.php?.run_on_html ? '1' : '' %>'
+      MIRROR_FTP_HOST: ${MIRROR_FTP_HOST:-}
+      MIRROR_FTP_USER: ${MIRROR_FTP_USER:-}
+      MIRROR_FTP_PASS: ${MIRROR_FTP_PASS:-}
+<% if(it.services.httpd?.envs && Object.keys(it.services.httpd?.envs)?.length) { %>
+<% Object.keys(it.services.httpd.envs).forEach(key=>{ %>
+      <%= key %>: '<%= it.services.httpd.envs[key] %>'
+<% }) %>
+<% } %>
+    entrypoint: sh -c "/lampy/web/httpd/lampy-init.sh && exec /usr/local/bin/httpd-foreground"
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PHP
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  php:
+    image: '<%= it.services.php.image.replace(/\{PHP_VERSION\}/, it.services.php.version) %>'
+    container_name: '<%= it.project_name %>_php'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+    volumes:
+      - './:/lampy'
+<% if(it.services.httpd.enable_mutagen) { %>
+      - working-data:/WORKING
+<% } %>
+<% if(!it.services.httpd.enable_mutagen) { %>
+<% if(it.working_has_dirnames?.length) { %>
+<% it.working_has_dirnames.forEach(dir=>{ %>
+      - '../<%= dir %>:/WORKING/<%= dir %>'
+<% }) %>
+<% } %>
+<% } %>
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service, mysql])=>service.match(/^mysql/) && mysql.enable_localhost)) { %>
+      - '<%= service %>_socket:/var/run/mysqld'
+<% } %>
+    entrypoint: sh -c "/lampy/web/php/lampy-init.sh && exec docker-php-entrypoint php-fpm"
+    environment:
+      LAMPY_MODE: '<%= it.Lampy.mode %>'
+<% if(it?.with_lampman_mode) { %>
+      LAMPMAN_MODE: '<%= it.with_lampman_mode %>'
+<% } %>
+<% if(it.services.php?.mounts && 'SAME_HTTPD'===it.services.php.mounts && it.services.httpd.mounts?.length) { %>
+      MOUNTS: '<%= it.services.httpd.mounts.join(';') %>'
+<% } else if(it.services.php?.mounts && it.services.php.mounts?.length) { %>
+      MOUNTS: '<%= it.services.php.mounts.join(';') %>'
+<% } %>
+      RUN_ON_HTML: '<%= it.services.php?.run_on_html ? '1' : '' %>'
+      START_DISPLAY_ERROR: '<%= it.services.php?.start_display_error ? '1' : '' %>'
+      START_XDEBUG: '<%= it.services.php?.start_xdebug ? '1' : '' %>'
+      START_MAILDEV: '<%= it.services.httpd?.start_maildev ? '1' : '' %>'
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service, mysql])=>service.match(/^mysql/) && mysql.enable_localhost)) { %>
+      PORT_FORWARD_MYSQL: '3306:<%= service %>'
+<% } %>
+<% for(const [service, postgres] of Object.entries(it.services).filter(([service, postgres])=>service.match(/^postgres/) && postgres.enable_localhost)) { %>
+      PORT_FORWARD_POSTGRES: '5432:<%= service %>'
+<% } %>
+<% if(it.services.php?.envs?.length) { %>
+<% for(key of Object.keys(it.services.php.envs) ) { %>
+      <%= key %>: '<%= it.services.php.envs[key] %>'
+<% } %>
+<% } %>
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# MySQL
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service])=>service.match(/^mysql/))) { %>
+  <%= service %>:
+    image: '<%= mysql.image %>'
+    container_name: '<%= it.project_name %>_<%= service %>'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+    environment:
+      LAMPY_MODE: '<%= it.Lampy.mode %>'
+      MYSQL_ROOT_PASSWORD: 'root'
+      QUERY_LOG: '<%= mysql?.query_log ? '1' : '' %>'
+      QUERY_CACHE: '<%= mysql?.query_cache ? '1' : '' %>'
+<% if(mysql.accounts.length) { %>
+      MYSQL_ACCOUNT_JSON: '<%= JSON.stringify(mysql.accounts) %>'
+<% } %>
+<% if(mysql?.envs && Object.keys(mysql.envs).length) { %>
+<% for(key of Object.keys(mysql.envs) ) { %>
+      <%= key %>: '<%= mysql.envs[key] %>'
+<% } %>
+<% } %>
+    volumes:
+      - './:/lampy'
+      - '<%= service %>_data:/var/lib/mysql'
+      - '<%= service %>_socket:/var/run/mysqld'
+<% for(account of mysql.accounts) { %>
+      - './<%= service %>/<%= account.dump %>:/dumps/<%= account.dump %>'
+<% } %>
+<% if(mysql.mounts?.length) { %>
+<% for(mount of mysql.mounts) { %>
+      - '<%= mount %>'
+<% } %>
+<% } %>
+    entrypoint: sh -c "/lampy/<%= service %>/lampy-init.sh && exec docker-entrypoint.sh mysqld"
+<% if(mysql.ports?.length) { %>
+    ports:
+<% for(port of mysql.ports) { %>
+      - '<%= port %>'
+<% } %>
+<% } %>
+<% if(mysql.hosts?.length) { %>
+    networks:
+      default:
+        aliases:
+<% for(host of mysql.hosts) { %>
+          - '<%= host %>'
+<% } %>
+<% } %>
+<% } %>
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PostgreSQL
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<% for(const [service, postgres] of Object.entries(it.services).filter(([service])=>service.match(/^postgres/))) { %>
+  <%= service %>:
+    image: '<%= postgres.image %>'
+    container_name: '<%= it.project_name %>_<%= service %>'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+    environment:
+      LAMPY_MODE: '<%= it.Lampy.mode %>'
+      SHA256_DISABLED: '<%= it.services.php.version.match(/^5/) ? '1' : '' %>'
+      POSTGRES_USER: 'root'
+      POSTGRES_PASSWORD: 'root'
+<% if(postgres.accounts.length) { %>
+      POSTGRES_ACCOUNT_JSON: '<%= JSON.stringify(postgres.accounts) %>'
+<% } %>
+<% if(postgres?.envs && Object.keys(postgres.envs).length) { %>
+<% for(key of Object.keys(postgres.envs) ) { %>
+      <%= key %>: '<%= postgres.envs[key] %>'
+<% } %>
+<% } %>
+    volumes:
+      - './:/lampy'
+      - '<%= service %>_data:/var/lib/postgresql/data'
+<% for(account of postgres.accounts) { %>
+      - './<%= service %>/<%= account.dump %>:/dumps/<%= account.dump %>'
+<% } %>
+<% if(postgres.mounts?.length) { %>
+<% for(mount of postgres.mounts) { %>
+      - '<%= mount %>'
+<% } %>
+<% } %>
+    entrypoint: /lampy/postgres/lampy-init.sh
+    command: postgres
+<% if(postgres.ports?.length) { %>
+    ports:
+<% for(port of postgres.ports) { %>
+      - '<%= port %>'
+<% } %>
+<% } %>
+<% if(postgres.hosts?.length) { %>
+    networks:
+      default:
+        aliases:
+<% for(host of postgres.hosts) { %>
+          - '<%= host %>'
+<% } %>
+<% } %>
+<% } %>
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Maildev
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<% if(it.services.httpd?.start_maildev) { %>
+  maildev:
+    image: 'kazaoki/maildev:latest'
+    container_name: '<%= it.project_name %>_maildev'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+<% } %>
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Adminer
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<% if(it.services.httpd?.start_adminer) { %>
+  adminer:
+    image: 'kazaoki/adminer'
+    container_name: '<%= it.project_name %>_adminer'
+    labels:
+      - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
+    volumes:
+      - './:/lampy'
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service, mysql])=>service.match(/^mysql/) && mysql.enable_localhost)) { %>
+      - '<%= service %>_socket:/var/run/mysqld'
+<% } %>
+    environment:
+      LAMPY_MODE: '<%= it.Lampy.mode %>'
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service, mysql])=>service.match(/^mysql/) && mysql.enable_localhost)) { %>
+      PORT_FORWARD_MYSQL: '3306:<%= service %>'
+<% } %>
+<% for(const [service, postgres] of Object.entries(it.services).filter(([service, postgres])=>service.match(/^postgres/) && postgres.enable_localhost)) { %>
+      PORT_FORWARD_POSTGRES: '5432:<%= service %>'
+<% } %>
+    entrypoint: sh -c "/lampy/web/adminer/lampy-init.sh && exec entrypoint.sh php -S [::]:8080 -t /var/www/html"
+<% } %>
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Volumes
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<% if(Object.keys(it.services).filter(service=>service.match(/^(mysql|postgres)/)).length || it.services.httpd.enable_mutagen) { %>
+volumes:
+<% for(const [service, mysql] of Object.entries(it.services).filter(([service])=>service.match(/^mysql/))) { %>
+  <%= service %>_data:
+<% if(mysql.locked) { %>
+    name: locked_<%= it.project_name %>_<%= service %>_data
+<% } else { %>
+    null
+<% } %>
+  <%= service %>_socket: null
+<% } %>
+<% for(const [service, postgres] of Object.entries(it.services).filter(([service])=>service.match(/^postgres/))) { %>
+  <%= service %>_data:
+<% if(postgres.locked) { %>
+    name: locked_<%= it.project_name %>_<%= service %>_data
+<% } else { %>
+    null
+<% } %>
+<% } %>
+<% } %>
+<% if(it.services.httpd.enable_mutagen) { %>
+  working-data:
+<% } %>
+
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Networks
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+networks:
+  default:
+    name: <%= it.project_name %>-networks
+
