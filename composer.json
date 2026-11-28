@@ -15,7 +15,7 @@
         "php": ">=7.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^4"
+        "phpunit/phpunit": "^9.6"
     },
     "autoload": {
         "files": [
@@ -26,4 +26,5 @@
         "test": "lp phpunit"
     }
 }
+
 
