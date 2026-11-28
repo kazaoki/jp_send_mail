@@ -21,15 +21,15 @@ class hankakuKana extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <to@example.com>',
             'from'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <from@example.com>',
             'subject' => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ｻﾌﾞｼﾞｪｸﾄ',
             'body'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ﾃｽﾄﾎﾝﾌﾞﾝ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
             // 'encoding'=> 'UTF-8',
             // 'force_hankana'=> true,
-        ));
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -51,15 +51,15 @@ class hankakuKana extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <to@example.com>',
             'from'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <from@example.com>',
             'subject' => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ｻﾌﾞｼﾞｪｸﾄ',
             'body'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ﾃｽﾄﾎﾝﾌﾞﾝ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
             // 'encoding'=> 'UTF-8',
             'force_hankana'=> true,
-        ));
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -81,15 +81,15 @@ class hankakuKana extends TestCase
     {
         // メール送信
         $maildev_key = md5(uniqid(rand(),1));
-        $result = jp_send_mail(array(
+        $result = jp_send_mail([
             'to'      => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <to@example.com>',
             'from'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ <from@example.com>',
             'subject' => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ｻﾌﾞｼﾞｪｸﾄ',
             'body'    => 'ﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ﾃｽﾄﾎﾝﾌﾞﾝ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ',
-            'headers' => array('X-MailDev-Key'=>$maildev_key),
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
             'encoding'=> 'UTF-8',
             // 'force_hankana'=> true,
-        ));
+        ]);
         $this->assertNotFalse($result);
 
         // 配信されるまでちょっと待つ。
@@ -104,3 +104,4 @@ class hankakuKana extends TestCase
         $this->assertEquals($mailed->body, "\r\nﾊﾝｶｸｶﾀｶﾅﾀﾞﾖ ﾃｽﾄﾎﾝﾌﾞﾝ ﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ\r\n");
     }
 }
+
