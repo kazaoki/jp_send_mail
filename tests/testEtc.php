@@ -141,7 +141,7 @@ class etcTest extends TestCase
         $file1 = $mailed->parts[1];
         $this->assertEquals($file1->ctype_primary, 'application');
         $this->assertEquals($file1->ctype_secondary, 'octet-stream');
-        $this->assertEquals(mb_convert_encoding($file1->ctype_parameters['name'], 'utf-8', 'ISO-2022-JP-MS'), 'スケジュール①.pdf');
+        $this->assertEquals($file1->ctype_parameters['name'], 'スケジュール①.pdf');
         $this->assertEquals(strlen($file1->body), 34034);
     }
 
@@ -348,14 +348,14 @@ class etcTest extends TestCase
         $file1 = $mailed->parts[1];
         $this->assertEquals($file1->ctype_primary, 'application');
         $this->assertEquals($file1->ctype_secondary, 'octet-stream');
-        $this->assertEquals(mb_convert_encoding($file1->ctype_parameters['name'], 'utf-8', 'ISO-2022-JP-MS'), 'cat.jpg');
+        $this->assertEquals($file1->ctype_parameters['name'], 'cat.jpg');
         $this->assertEquals(strlen($file1->body), 55589);
 
         // 添付２パート
         $file2 = $mailed->parts[2];
         $this->assertEquals($file2->ctype_primary, 'application');
         $this->assertEquals($file2->ctype_secondary, 'octet-stream');
-        $this->assertEquals(mb_convert_encoding($file2->ctype_parameters['name'], 'utf-8', 'ISO-2022-JP-MS'), 'いぬ.jpg');
+        $this->assertEquals($file2->ctype_parameters['name'], 'いぬ.jpg');
         $this->assertEquals(strlen($file2->body), 161314);
     }
 }
