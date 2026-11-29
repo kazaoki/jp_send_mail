@@ -9,3 +9,26 @@ services:
     working_dir: /WORKING
     volumes:
       - '..:/WORKING'
+
+
+  # SMTP の AUTH/TLS テスト用サーバー (Mailpit)
+  # 既存の maildev は認証も TLS も喋れないため、AUTH/TLS 経路のテストはこちらを使う。
+  # smtptest:     STARTTLS 任意 + AUTH 必須 (平文での AUTH も許可し、認証単体のテストも兼ねる)
+  # smtptest-tls: implicit TLS 必須 + AUTH 必須 (465 相当)
+  # 証明書は自己署名をイメージのビルド時に生成する (.lampy/web/smtptest/Dockerfile)。
+  # テスト側の資格情報は testuser / testpass (tests/testSmtp.php と合わせること)。
+  smtptest:
+    build: ./web/smtptest
+    image: jp-send-mail-smtptest
+    environment:
+      MP_SMTP_TLS_CERT: /cert.pem
+      MP_SMTP_TLS_KEY: /key.pem
+      MP_SMTP_AUTH: 'testuser:testpass'
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+  smtptest-tls:
+    image: jp-send-mail-smtptest
+    environment:
+      MP_SMTP_TLS_CERT: /cert.pem
+      MP_SMTP_TLS_KEY: /key.pem
+      MP_SMTP_REQUIRE_TLS: 'true'
+      MP_SMTP_AUTH: 'testuser:testpass'
