@@ -3,3 +3,5 @@ tests/coverage-html/
 
 /**/node_modules
 /**/*.env
+
+.phpunit.result.cache
