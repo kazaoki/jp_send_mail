@@ -1,6 +1,8 @@
 <?php
 
-set_include_path('/usr/share/pear/');
+// PEAR.php の場所は環境で異なる（lampman: /usr/share/pear、公式PHPイメージ: /usr/local/lib/php）ため、
+// 既存の include_path を消さずに候補を末尾へ追加する
+set_include_path(get_include_path().PATH_SEPARATOR.'/usr/share/pear'.PATH_SEPARATOR.'/usr/local/lib/php');
 require_once __DIR__.'/Mail_mimeDecode-1.5.6/Mail/mimeDecode.php';
 
 /**
