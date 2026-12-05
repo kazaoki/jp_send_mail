@@ -22,4 +22,3 @@ fi
 pkill -USR2 php-fpm
 touch /xon
 echo "Xdebug(${xdebug_version}) is on. 🌕"
-

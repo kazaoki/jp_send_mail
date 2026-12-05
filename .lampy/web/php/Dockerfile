@@ -34,4 +34,3 @@ RUN apk --update --no-cache add \
     && php -r "unlink('composer-setup.php');"
 
 WORKDIR /var/www/html
-

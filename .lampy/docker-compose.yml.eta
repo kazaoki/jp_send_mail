@@ -223,7 +223,7 @@ services:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <% if(it.services.httpd?.start_maildev) { %>
   maildev:
-    image: 'kazaoki/maildev:latest'
+    image: '<%= it.services.maildev.image %>'
     container_name: '<%= it.project_name %>_maildev'
     labels:
       - 'jp.kazaoki.lampy.project=<%= it.project_name %>'
@@ -236,7 +236,7 @@ services:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <% if(it.services.httpd?.start_adminer) { %>
   adminer:
-    image: 'kazaoki/adminer'
+    image: '<%= it.services.adminer.image %>'
     container_name: '<%= it.project_name %>_adminer'
     labels:
       - 'jp.kazaoki.lampy.project=<%= it.project_name %>'

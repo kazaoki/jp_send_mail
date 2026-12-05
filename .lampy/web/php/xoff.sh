@@ -18,4 +18,3 @@ fi
 pkill -USR2 php-fpm
 touch /xoff
 echo "Xdebug(${xdebug_version}) is off. 🌑"
-

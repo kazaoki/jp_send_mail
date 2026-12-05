@@ -100,13 +100,13 @@ export default {
 
     // maildev
     maildev: {
-      image: 'maildev/maildev:latest',
+      image: 'kazaoki/maildev:2.1.0',
       build: 'web/maildev/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
     },
 
     // adminer
     adminer: {
-      image: 'adminer:latest',
+      image: 'kazaoki/adminer:6.3.1',
       build: 'web/adminer/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
     },
 

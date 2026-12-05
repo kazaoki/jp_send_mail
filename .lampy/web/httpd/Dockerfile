@@ -20,4 +20,3 @@ RUN sed -i \
     /usr/local/apache2/conf/httpd.conf
 
 WORKDIR /var/www/html
-

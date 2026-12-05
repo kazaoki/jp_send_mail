@@ -7,4 +7,3 @@ pkill -USR2 php-fpm
 touch /eon
 
 echo "PHP error display is on. 🌕"
-
