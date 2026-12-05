@@ -60,7 +60,8 @@ function mail_get_contents($maildev_key, $encoding='ISO-2022-JP-MS')
  */
 function maildev_find_mail($maildev_key, $encoding)
 {
-    $json = maildev_http_get(maildev_api_base().'/email');
+    // MailDev 3.0 で REST API は /api 配下に移った (2.x の /email は 404 になる)
+    $json = maildev_http_get(maildev_api_base().'/api/email');
     if($json===false) return false;
     $emails = json_decode($json, true);
     if(!is_array($emails)) return false;
@@ -79,7 +80,7 @@ function maildev_find_mail($maildev_key, $encoding)
         if($found_key!==$maildev_key) continue;
 
         // 生の eml を取得して mimeDecode でパースする
-        $eml = maildev_http_get(maildev_api_base().'/email/'.$email['id'].'/source');
+        $eml = maildev_http_get(maildev_api_base().'/api/email/'.$email['id'].'/source');
         if($eml===false) return false;
         $decoder = new \Mail_mimeDecode($eml);
         $structure = $decoder->decode([
