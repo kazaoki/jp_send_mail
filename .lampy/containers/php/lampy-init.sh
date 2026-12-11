@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Copy php.ini
-cp /lampy/web/php/php.ini /usr/local/etc/php/php.ini
+cp /lampy/containers/php/php.ini /usr/local/etc/php/php.ini
 
 # Off access log
 sed -i "s|access.log = /proc/self/fd/2|access.log = /dev/null|g" /usr/local/etc/php-fpm.d/docker.conf
@@ -41,16 +41,16 @@ ln -s /var/run/mysqld/mysqld.sock /tmp/mysql.sock
 
 # Xdebug start
 if [ -n "$START_XDEBUG" ]; then
-  sh /lampy/web/php/xon.sh
+  sh /lampy/containers/php/xon.sh
 else
-  sh /lampy/web/php/xoff.sh
+  sh /lampy/containers/php/xoff.sh
 fi
 
 # Display errors start
 if [ -n "$START_DISPLAY_ERROR" ]; then
-  sh /lampy/web/php/eon.sh
+  sh /lampy/containers/php/eon.sh
 else
-  sh /lampy/web/php/eoff.sh
+  sh /lampy/containers/php/eoff.sh
 fi
 
 # php run on html file

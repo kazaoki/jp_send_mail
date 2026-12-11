@@ -116,7 +116,7 @@ chmod 644 /etc/msmtprc
 ln -sf $(which msmtp) /usr/sbin/sendmail
 
 # Dummy module load
-cp /lampy/web/httpd/mod_dummy.so /usr/local/apache2/modules/
+cp /lampy/containers/httpd/mod_dummy.so /usr/local/apache2/modules/
 echo 'LoadModule dummy_module modules/mod_dummy.so' >> /usr/local/apache2/conf/httpd.conf
 
 # 環境変数HTTPS=on にする

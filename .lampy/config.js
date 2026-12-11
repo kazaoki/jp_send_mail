@@ -23,7 +23,7 @@ export default {
     // httpd
     httpd: {
       image: 'kazaoki/lampy-httpd:latest',
-      build: 'web/httpd/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
+      build: 'containers/httpd/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
       // ライブラリ開発用なのでドキュメントルートは使わない（マウント指定なし）
       mounts: [
         '../html:/var/www/html',
@@ -37,7 +37,7 @@ export default {
     php: {
       version: '7.4.33', // 指定可能な version はここから探す → https://hub.docker.com/_/php/tags?name=-fpm-alpine
       image: 'kazaoki/php:{PHP_VERSION}-fpm-alpine',
-      build: 'web/php/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
+      build: 'containers/php/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
       mounts: 'SAME_HTTPD',
       start_display_error: true,
       // start_xdebug: true, // PHP7.1までは Xdebug2、それ以降は Xdebug3

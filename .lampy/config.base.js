@@ -101,13 +101,13 @@ export default {
     // maildev
     maildev: {
       image: 'kazaoki/maildev:2.1.0',
-      build: 'web/maildev/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
+      build: 'containers/maildev/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
     },
 
     // adminer
     adminer: {
       image: 'kazaoki/adminer:6.3.1',
-      build: 'web/adminer/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
+      build: 'containers/adminer/Dockerfile', // ↑ imageが存在しない場合または `lp build` にて強制ビルド可能
     },
 
   },
@@ -118,28 +118,28 @@ export default {
     'xon': {
       type: 'cmd_container',
       help: 'PHP Xdebug ON',
-      args: ['php', 'sh', '/lampy/web/php/xon.sh'],
+      args: ['php', 'sh', '/lampy/containers/php/xon.sh'],
     },
 
     // PHPのXdebugを無効に切り替える
     'xoff': {
       type: 'cmd_container',
       help: 'PHP Xdebug OFF',
-      args: ['php', 'sh', '/lampy/web/php/xoff.sh'],
+      args: ['php', 'sh', '/lampy/containers/php/xoff.sh'],
     },
 
     // PHPのエラー表示を有効に切り替える
     'eon': {
       type: 'cmd_container',
       help: 'PHP error display ON',
-      args: ['php', 'sh', '/lampy/web/php/eon.sh'],
+      args: ['php', 'sh', '/lampy/containers/php/eon.sh'],
     },
 
     // PHPのエラー表示を無効に切り替える
     'eoff': {
       type: 'cmd_container',
       help: 'PHP error display OFF',
-      args: ['php', 'sh', '/lampy/web/php/eoff.sh'],
+      args: ['php', 'sh', '/lampy/containers/php/eoff.sh'],
     },
 
     // CGIファイルすべてのパーミッションを0755にする（コンテナ内）

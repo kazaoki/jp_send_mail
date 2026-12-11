@@ -57,7 +57,7 @@ services:
       <%= key %>: '<%= it.services.httpd.envs[key] %>'
 <% }) %>
 <% } %>
-    entrypoint: sh -c "/lampy/web/httpd/lampy-init.sh && exec /usr/local/bin/httpd-foreground"
+    entrypoint: sh -c "/lampy/containers/httpd/lampy-init.sh && exec /usr/local/bin/httpd-foreground"
 
 
 
@@ -84,7 +84,7 @@ services:
 <% for(const [service, mysql] of Object.entries(it.services).filter(([service, mysql])=>service.match(/^mysql/) && mysql.enable_localhost)) { %>
       - '<%= service %>_socket:/var/run/mysqld'
 <% } %>
-    entrypoint: sh -c "/lampy/web/php/lampy-init.sh && exec docker-php-entrypoint php-fpm"
+    entrypoint: sh -c "/lampy/containers/php/lampy-init.sh && exec docker-php-entrypoint php-fpm"
     environment:
       LAMPY_MODE: '<%= it.Lampy.mode %>'
 <% if(it?.with_lampman_mode) { %>
@@ -253,7 +253,7 @@ services:
 <% for(const [service, postgres] of Object.entries(it.services).filter(([service, postgres])=>service.match(/^postgres/) && postgres.enable_localhost)) { %>
       PORT_FORWARD_POSTGRES: '5432:<%= service %>'
 <% } %>
-    entrypoint: sh -c "/lampy/web/adminer/lampy-init.sh && exec entrypoint.sh php -S [::]:8080 -t /var/www/html"
+    entrypoint: sh -c "/lampy/containers/adminer/lampy-init.sh && exec entrypoint.sh php -S [::]:8080 -t /var/www/html"
 <% } %>
 
 

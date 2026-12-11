@@ -10,8 +10,6 @@ services:
       - '9981:9981'
     volumes:
       - './:/lampy'
-      - '../tests:/WORKING/tests'
-      - '../vendor:/WORKING/vendor'
     environment:
       LAMPY_MODE: default
       LAMPMAN_MODE: default
@@ -24,7 +22,7 @@ services:
       MIRROR_FTP_USER: '${MIRROR_FTP_USER:-}'
       MIRROR_FTP_PASS: '${MIRROR_FTP_PASS:-}'
     entrypoint: >-
-      sh -c "/lampy/web/httpd/lampy-init.sh && exec
+      sh -c "/lampy/containers/httpd/lampy-init.sh && exec
       /usr/local/bin/httpd-foreground"
   php:
     image: 'kazaoki/php:7.4.33-fpm-alpine'
@@ -33,9 +31,9 @@ services:
       - jp.kazaoki.lampy.project=lampman-jp-send-mail
     volumes:
       - './:/lampy'
-      - '../tests:/WORKING/tests'
-      - '../vendor:/WORKING/vendor'
-    entrypoint: sh -c "/lampy/web/php/lampy-init.sh && exec docker-php-entrypoint php-fpm"
+    entrypoint: >-
+      sh -c "/lampy/containers/php/lampy-init.sh && exec docker-php-entrypoint
+      php-fpm"
     environment:
       LAMPY_MODE: default
       LAMPMAN_MODE: default
