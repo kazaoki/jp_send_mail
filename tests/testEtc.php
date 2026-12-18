@@ -107,6 +107,69 @@ class etcTest extends TestCase
     }
 
     /**
+     * f に正しいメールアドレス（ラベル付き）を指定したら、その値で送信できるよう
+     */
+    public function testValidF()
+    {
+        // メール送信
+        $maildev_key = md5(uniqid(rand(),1));
+        $result = jp_send_mail([
+            'to'      => 'to@example.com',
+            'from'    => 'from@example.com',
+            'f'       => 'バウンス <bounce@example.com>',
+            'subject' => 'SUBJECT SAMPLE',
+            'body'    => 'BODY SAMPLE',
+            'headers' => ['X-MailDev-Key'=>$maildev_key],
+        ]);
+        $this->assertNotFalse($result);
+
+        // 配信されるまでちょっと待つ。
+        msleep(300);
+
+        // 実際に配信されたメールの中身チェック
+        $mailed = mail_get_contents($maildev_key);
+        $this->assertNotFalse($mailed);
+        $this->assertEquals($mailed->headers['to'], 'to@example.com');
+        $this->assertEquals($mailed->headers['from'], 'from@example.com');
+        $this->assertEquals($mailed->headers['subject'], 'SUBJECT SAMPLE');
+        $this->assertStringContainsString('BODY SAMPLE', $mailed->body);
+    }
+
+    /**
+     * mb_internal_encoding が ISO-8859-1 の環境でも、UTF-8 として扱って日本語が化けないよう
+     */
+    public function testInternalEncodingIso88591()
+    {
+        // メール送信（内部エンコーディングを一時的に ISO-8859-1 にする）
+        $maildev_key = md5(uniqid(rand(),1));
+        $keep_encoding = mb_internal_encoding();
+        mb_internal_encoding('ISO-8859-1');
+        try {
+            $result = jp_send_mail([
+                'to'      => 'あてさき <to@example.com>',
+                'from'    => 'from@example.com',
+                'subject' => '件名サンプル',
+                'body'    => '本文サンプル',
+                'headers' => ['X-MailDev-Key'=>$maildev_key],
+            ]);
+        } finally {
+            mb_internal_encoding($keep_encoding);
+        }
+        $this->assertNotFalse($result);
+
+        // 配信されるまでちょっと待つ。
+        msleep(300);
+
+        // 実際に配信されたメールの中身チェック
+        $mailed = mail_get_contents($maildev_key);
+        $this->assertNotFalse($mailed);
+        $this->assertEquals($mailed->headers['to'], 'あてさき <to@example.com>');
+        $this->assertEquals($mailed->headers['from'], 'from@example.com');
+        $this->assertEquals($mailed->headers['subject'], '件名サンプル');
+        $this->assertStringContainsString('本文サンプル', $mailed->body);
+    }
+
+    /**
      * カンタローブログに掲載してるサンプル01
      */
     public function testBlogSample01()
